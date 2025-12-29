@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎮 الفصل الثاني - IHM Quiz Game</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+</head>
+<body class="chapter2-bg">
+    <!-- نفس هيكل chapter1.html ولكن مع تغييرات -->
+    <div class="game-container">
+        <header class="quiz-header">
+            <div class="header-top">
+                <a href="index.html" class="back-btn">
+                    <i class="fas fa-arrow-right"></i> العودة للفصول
+                </a>
+                <h1 class="quiz-title">
+                    <i class="fas fa-laptop-code"></i> الفصل الثاني: منهجية بناء واجهة المستخدم
+                </h1>
+                <div class="header-controls">
+                    <button class="btn-translate" onclick="toggleLanguage()">
+                        <i class="fas fa-language"></i> ترجمة
+                    </button>
+                    <button class="btn-sound" onclick="toggleSound()">
+                        <i class="fas fa-volume-up"></i> صوت
+                    </button>
+                </div>
+            </div>
+            
+            <!-- إحصائيات -->
+            <div class="quiz-stats">
+                <div class="stat-item">
+                    <span class="stat-label">الوقت:</span>
+                    <span class="stat-value" id="timer">00:00</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">السؤال:</span>
+                    <span class="stat-value" id="current-question">1</span>/<span id="total-questions">100</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">الإجابات الصحيحة:</span>
+                    <span class="stat-value correct-count" id="correct-count">0</span>/<span>50</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">النسبة:</span>
+                    <span class="stat-value" id="percentage">0%</span>
+                </div>
+            </div>
+            
+            <!-- شريط التقدم -->
+            <div class="quiz-progress">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+                </div>
+                <div class="progress-labels">
+                    <span>0%</span>
+                    <span>50%</span>
+                    <span>100%</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- منطقة اللعب الرئيسية -->
+        <main class="quiz-main">
+            <!-- بطاقة السؤال -->
+            <div class="question-card animate__animated animate__fadeIn">
+                <div class="question-header">
+                    <span class="question-number" id="question-number">سؤال #1</span>
+                    <button class="btn-translate-question" onclick="translateQuestion()">
+                        <i class="fas fa-exchange-alt"></i> ترجمة السؤال
+                    </button>
+                </div>
+                
+                <div class="question-text" id="question-text">
+                    <!-- السؤال يظهر هنا -->
+                </div>
+                
+                <!-- حاوية الخيارات -->
+                <div class="options-container" id="options-container">
+                    <!-- الخيارات تظهر هنا -->
+                </div>
+                
+                <!-- منطقة التغذية الراجعة -->
+                <div class="feedback-area" id="feedback-area">
+                    <!-- التغذية الراجعة تظهر هنا -->
+                </div>
+            </div>
+            
+            <!-- عناصر التحكم -->
+            <div class="game-controls">
+                <div class="controls-left">
+                    <button class="btn-hint" onclick="showHint()" id="hint-btn">
+                        <i class="fas fa-lightbulb"></i> تلميح (3 متبقية)
+                    </button>
+                    <button class="btn-50-50" onclick="use5050()" id="5050-btn">
+                        <i class="fas fa-cut"></i> 50/50 (1 متبقية)
+                    </button>
+                </div>
+                
+                <div class="controls-center">
+                    <div class="streak-counter">
+                        <i class="fas fa-fire"></i>
+                        <span id="streak-count">0</span> إجابات صحيحة متتالية
+                    </div>
+                </div>
+                
+                <div class="controls-right">
+                    <button class="btn-next" onclick="nextQuestion()" id="next-btn" disabled>
+                        <i class="fas fa-arrow-left"></i> السؤال التالي
+                    </button>
+                </div>
+            </div>
+            
+            <!-- إحصائيات سريعة -->
+            <div class="quick-stats">
+                <div class="stat-box correct-stat">
+                    <i class="fas fa-check-circle"></i>
+                    <span>صحيحة: <strong id="stat-correct">0</strong></span>
+                </div>
+                <div class="stat-box wrong-stat">
+                    <i class="fas fa-times-circle"></i>
+                    <span>خاطئة: <strong id="stat-wrong">0</strong></span>
+                </div>
+                <div class="stat-box remaining-stat">
+                    <i class="fas fa-clock"></i>
+                    <span>متبقية: <strong id="stat-remaining">100</strong></span>
+                </div>
+                <div class="stat-box accuracy-stat">
+                    <i class="fas fa-bullseye"></i>
+                    <span>الدقة: <strong id="stat-accuracy">0%</strong></span>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- النافذة المنبثقة للنتائج -->
+    <div id="resultsModal" class="modal results-modal">
+        <div class="modal-content">
+            <div class="results-content" id="results-content">
+                <!-- محتوى النتائج يظهر هنا -->
+            </div>
+        </div>
+    </div>
+
+    <script src="questions.js"></script>
+    <script>
+        // تكوين الفصل الثاني
+        const CHAPTER_NUMBER = 2;
+        const QUESTIONS_PER_CHAPTER = 100;
+        const REQUIRED_CORRECT = 50;
+        const CHAPTER_QUESTIONS = chapter2Questions; // من ملف الأسئلة
+        
+        // حالة اللعبة (نفس كود chapter1 مع تغيير المتغيرات)
+        let gameState = {
+            currentQuestion: 0,
+            correctAnswers: 0,
+            wrongAnswers: 0,
+            selectedAnswers: [],
+            isAnswered: false,
+            language: 'en',
+            startTime: new Date(),
+            timeSpent: 0,
+            streak: 0,
+            maxStreak: 0,
+            hintsUsed: 0,
+            hintsAvailable: 3,
+            powerupsUsed: {
+                '5050': 0,
+                'skip': 0,
+                'time': 0
+            },
+            powerupsAvailable: {
+                '5050': 1,
+                'skip': 5,
+                'time': 2
+            },
+            questionsOrder: []
+        };
+        
+        // جميع الدوال من chapter1 تبقى كما هي
+        // فقط تأكد من تغيير CHAPTER_QUESTIONS إلى chapter2Questions
+        
+        // تهيئة اللعبة
+        function initGame() {
+            // ترتيب الأسئلة عشوائيًا
+            gameState.questionsOrder = [...Array(CHAPTER_QUESTIONS.length).keys()];
+            shuffleArray(gameState.questionsOrder);
+            
+            // تحميل التقدم المحفوظ
+            loadChapterProgress();
+            
+            // عرض السؤال الأول
+            displayQuestion();
+            
+            // بدء المؤقت
+            startTimer();
+            
+            // تحديث الإحصائيات
+            updateStats();
+        }
+        
+        // ... (جميع الدوال الأخرى من chapter1 تبقى كما هي)
+        // فقط تأكد من استخدام CHAPTER_QUESTIONS بدلاً من chapter1Questions
+        
+        // تهيئة اللعبة عند تحميل الصفحة
+        window.onload = initGame;
+        
+        // دالة خلط المصفوفة
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+    </script>
+</body>
+</html>

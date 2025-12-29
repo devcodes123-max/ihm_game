@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎮 الفصل الرابع - IHM Quiz Game</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+</head>
+<body class="chapter4-bg">
+    <div class="game-container">
+        <header class="quiz-header">
+            <div class="header-top">
+                <a href="index.html" class="back-btn">
+                    <i class="fas fa-arrow-right"></i> العودة للفصول
+                </a>
+                <h1 class="quiz-title">
+                    <i class="fas fa-graduation-cap"></i> الفصل الرابع: القواعد الإرجونومية في HCI
+                </h1>
+                <div class="header-controls">
+                    <button class="btn-translate" onclick="toggleLanguage()">
+                        <i class="fas fa-language"></i> ترجمة
+                    </button>
+                    <button class="btn-sound" onclick="toggleSound()">
+                        <i class="fas fa-volume-up"></i> صوت
+                    </button>
+                </div>
+            </div>
+            
+            <div class="quiz-stats">
+                <div class="stat-item">
+                    <span class="stat-label">الوقت:</span>
+                    <span class="stat-value" id="timer">00:00</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">السؤال:</span>
+                    <span class="stat-value" id="current-question">1</span>/<span id="total-questions">100</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">الإجابات الصحيحة:</span>
+                    <span class="stat-value correct-count" id="correct-count">0</span>/<span>50</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">النسبة:</span>
+                    <span class="stat-value" id="percentage">0%</span>
+                </div>
+            </div>
+            
+            <div class="quiz-progress">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+                </div>
+                <div class="progress-labels">
+                    <span>0%</span>
+                    <span>50%</span>
+                    <span>100%</span>
+                </div>
+            </div>
+        </header>
+
+        <main class="quiz-main">
+            <div class="question-card animate__animated animate__fadeIn">
+                <div class="question-header">
+                    <span class="question-number" id="question-number">سؤال #1</span>
+                    <button class="btn-translate-question" onclick="translateQuestion()">
+                        <i class="fas fa-exchange-alt"></i> ترجمة السؤال
+                    </button>
+                </div>
+                
+                <div class="question-text" id="question-text">
+                    <!-- السؤال يظهر هنا -->
+                </div>
+                
+                <div class="options-container" id="options-container">
+                    <!-- الخيارات تظهر هنا -->
+                </div>
+                
+                <div class="feedback-area" id="feedback-area">
+                    <!-- التغذية الراجعة تظهر هنا -->
+                </div>
+            </div>
+            
+            <div class="game-controls">
+                <div class="controls-left">
+                    <button class="btn-hint" onclick="showHint()" id="hint-btn">
+                        <i class="fas fa-lightbulb"></i> تلميح (3 متبقية)
+                    </button>
+                    <button class="btn-50-50" onclick="use5050()" id="5050-btn">
+                        <i class="fas fa-cut"></i> 50/50 (1 متبقية)
+                    </button>
+                </div>
+                
+                <div class="controls-center">
+                    <div class="streak-counter">
+                        <i class="fas fa-fire"></i>
+                        <span id="streak-count">0</span> إجابات صحيحة متتالية
+                    </div>
+                </div>
+                
+                <div class="controls-right">
+                    <button class="btn-next" onclick="nextQuestion()" id="next-btn" disabled>
+                        <i class="fas fa-arrow-left"></i> السؤال التالي
+                    </button>
+                </div>
+            </div>
+            
+            <div class="quick-stats">
+                <div class="stat-box correct-stat">
+                    <i class="fas fa-check-circle"></i>
+                    <span>صحيحة: <strong id="stat-correct">0</strong></span>
+                </div>
+                <div class="stat-box wrong-stat">
+                    <i class="fas fa-times-circle"></i>
+                    <span>خاطئة: <strong id="stat-wrong">0</strong></span>
+                </div>
+                <div class="stat-box remaining-stat">
+                    <i class="fas fa-clock"></i>
+                    <span>متبقية: <strong id="stat-remaining">100</strong></span>
+                </div>
+                <div class="stat-box accuracy-stat">
+                    <i class="fas fa-bullseye"></i>
+                    <span>الدقة: <strong id="stat-accuracy">0%</strong></span>
+                </div>
+            </div>
+        </main>
+
+        <div class="power-ups-section">
+            <h4><i class="fas fa-magic"></i> قواك الخاصة:</h4>
+            <div class="power-ups-grid">
+                <div class="power-up" id="powerup-hint">
+                    <i class="fas fa-lightbulb"></i>
+                    <span>تلميح</span>
+                    <small>3/3</small>
+                </div>
+                <div class="power-up" id="powerup-5050">
+                    <i class="fas fa-cut"></i>
+                    <span>50/50</span>
+                    <small>1/1</small>
+                </div>
+                <div class="power-up" id="powerup-time">
+                    <i class="fas fa-hourglass-half"></i>
+                    <span>وقت إضافي</span>
+                    <small>2/2</small>
+                </div>
+                <div class="power-up" id="powerup-skip">
+                    <i class="fas fa-forward"></i>
+                    <span>تخطي</span>
+                    <small>5/5</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="resultsModal" class="modal results-modal">
+        <div class="modal-content">
+            <div class="results-content" id="results-content">
+                <!-- محتوى النتائج يظهر هنا -->
+            </div>
+        </div>
+    </div>
+
+    <script src="questions.js"></script>
+    <script>
+        // تكوين الفصل الرابع
+        const CHAPTER_NUMBER = 4;
+        const QUESTIONS_PER_CHAPTER = 100;
+        const REQUIRED_CORRECT = 50;
+        const CHAPTER_QUESTIONS = chapter4Questions;
+        
+        // حالة اللعبة
+        let gameState = {
+            currentQuestion: 0,
+            correctAnswers: 0,
+            wrongAnswers: 0,
+            selectedAnswers: [],
+            isAnswered: false,
+            language: 'en',
+            startTime: new Date(),
+            timeSpent: 0,
+            streak: 0,
+            maxStreak: 0,
+            hintsUsed: 0,
+            hintsAvailable: 3,
+            powerupsUsed: {
+                '5050': 0,
+                'skip': 0,
+                'time': 0
+            },
+            powerupsAvailable: {
+                '5050': 1,
+                'skip': 5,
+                'time': 2
+            },
+            questionsOrder: []
+        };
+        
+        // تحميل التقدم المحفوظ
+        function loadChapterProgress() {
+            const progress = JSON.parse(localStorage.getItem('ihmGameProgress')) || {};
+            const chapterProgress = progress[`chapter${CHAPTER_NUMBER}`];
+            
+            if (chapterProgress) {
+                gameState.correctAnswers = chapterProgress.correct || 0;
+                gameState.wrongAnswers = chapterProgress.wrong || 0;
+                gameState.currentQuestion = chapterProgress.currentQuestion || 0;
+                gameState.timeSpent = chapterProgress.timeSpent || 0;
+            }
+        }
+        
+        // حفظ التقدم
+        function saveChapterProgress() {
+            const progress = JSON.parse(localStorage.getItem('ihmGameProgress')) || {};
+            progress[`chapter${CHAPTER_NUMBER}`] = {
+                correct: gameState.correctAnswers,
+                wrong: gameState.wrongAnswers,
+                currentQuestion: gameState.currentQuestion,
+                timeSpent: gameState.timeSpent,
+                completed: gameState.correctAnswers >= REQUIRED_CORRECT,
+                lastUpdated: new Date().toISOString()
+            };
+            localStorage.setItem('ihmGameProgress', JSON.stringify(progress));
+        }
+        
+        // خلط المصفوفة
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+        
+        // عرض السؤال
+        function displayQuestion() {
+            const questionIndex = gameState.questionsOrder[gameState.currentQuestion];
+            const question = CHAPTER_QUESTIONS[questionIndex];
+            
+            if (!question) {
+                document.getElementById('question-text').textContent = "جارٍ تحميل الأسئلة...";
+                return;
+            }
+            
+            document.getElementById('question-number').textContent = `سؤال #${gameState.currentQuestion + 1}`;
+            document.getElementById('current-question').textContent = gameState.currentQuestion + 1;
+            
+            const questionText = document.getElementById('question-text');
+            questionText.textContent = gameState.language === 'en' ? question.question : question.questionAr;
+            questionText.dataset.en = question.question;
+            questionText.dataset.ar = question.questionAr || translateToArabic(question.question);
+            
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option';
+                optionDiv.dataset.index = index;
+                optionDiv.dataset.correct = index === question.correct;
+                optionDiv.dataset.en = option;
+                optionDiv.dataset.ar = question.optionsAr ? question.optionsAr[index] : translateToArabic(option);
+                
+                const optionText = gameState.language === 'en' ? option : (question.optionsAr ? question.optionsAr[index] : translateToArabic(option));
+                optionDiv.innerHTML = `
+                    <span class="option-letter">${String.fromCharCode(65 + index)}</span>
+                    <span class="option-text">${optionText}</span>
+                    <button class="btn-translate-option" onclick="translateOption(this)">
+                        <i class="fas fa-exchange-alt"></i>
+                    </button>
+                `;
+                
+                optionDiv.onclick = () => selectOption(index);
+                optionsContainer.appendChild(optionDiv);
+            });
+            
+            document.getElementById('feedback-area').innerHTML = '';
+            document.getElementById('next-btn').disabled = true;
+            gameState.isAnswered = false;
+            
+            updateProgressBar();
+        }
+        
+        // اختيار خيار
+        function selectOption(optionIndex) {
+            if (gameState.isAnswered) return;
+            
+            const questionIndex = gameState.questionsOrder[gameState.currentQuestion];
+            const question = CHAPTER_QUESTIONS[questionIndex];
+            const isCorrect = optionIndex === question.correct;
+            
+            const options = document.querySelectorAll('.option');
+            options.forEach(opt => {
+                opt.classList.remove('selected');
+                if (parseInt(opt.dataset.index) === optionIndex) {
+                    opt.classList.add('selected');
+                }
+            });
+            
+            gameState.selectedAnswers[gameState.currentQuestion] = optionIndex;
+            
+            showFeedback(isCorrect, question, optionIndex);
+            
+            if (isCorrect) {
+                gameState.correctAnswers++;
+                gameState.streak++;
+                if (gameState.streak > gameState.maxStreak) {
+                    gameState.maxStreak = gameState.streak;
+                }
+                playSound('correct');
+                
+                if (gameState.streak >= 5) {
+                    showStreakCelebration(gameState.streak);
+                }
+            } else {
+                gameState.wrongAnswers++;
+                gameState.streak = 0;
+                playSound('wrong');
+            }
+            
+            document.getElementById('next-btn').disabled = false;
+            gameState.isAnswered = true;
+            
+            updateStats();
+            
+            if (gameState.currentQuestion === QUESTIONS_PER_CHAPTER - 1) {
+                setTimeout(showFinalResults, 1500);
+            }
+        }
+        
+        // عرض التغذية الراجعة
+        function showFeedback(isCorrect, question, selectedIndex) {
+            const feedbackArea = document.getElementById('feedback-area');
+            
+            if (isCorrect) {
+                feedbackArea.innerHTML = `
+                    <div class="feedback correct-feedback animate__animated animate__bounceIn">
+                        <i class="fas fa-check-circle"></i>
+                        <h4>إجابة صحيحة! <span class="emoji">🎉</span></h4>
+                        <p>ممتاز! تستمر في التقدم.</p>
+                        <div class="streak-badge" style="display: ${gameState.streak >= 3 ? 'block' : 'none'}">
+                            <i class="fas fa-fire"></i> ${gameState.streak} إجابات صحيحة متتالية!
+                        </div>
+                    </div>
+                `;
+            } else {
+                const correctOption = question.options[question.correct];
+                const correctOptionAr = question.optionsAr ? question.optionsAr[question.correct] : translateToArabic(correctOption);
+                
+                feedbackArea.innerHTML = `
+                    <div class="feedback wrong-feedback animate__animated animate__shakeX">
+                        <i class="fas fa-times-circle"></i>
+                        <h4>إجابة خاطئة <span class="emoji">😅</span></h4>
+                        <p>الإجابة الصحيحة هي:</p>
+                        <div class="correct-answer">
+                            <strong>${String.fromCharCode(65 + question.correct)}. ${gameState.language === 'en' ? correctOption : correctOptionAr}</strong>
+                        </div>
+                        ${question.explanation ? `<p class="explanation">${question.explanation}</p>` : ''}
+                    </div>
+                `;
+            }
+        }
+        
+        // السؤال التالي
+        function nextQuestion() {
+            if (!gameState.isAnswered) {
+                alert("الرجاء اختيار إجابة قبل المتابعة!");
+                return;
+            }
+            
+            gameState.currentQuestion++;
+            
+            if (gameState.currentQuestion < QUESTIONS_PER_CHAPTER) {
+                displayQuestion();
+                document.querySelector('.question-card').scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+        
+        // تحديث الإحصائيات
+        function updateStats() {
+            document.getElementById('correct-count').textContent = gameState.correctAnswers;
+            document.getElementById('stat-correct').textContent = gameState.correctAnswers;
+            document.getElementById('stat-wrong').textContent = gameState.wrongAnswers;
+            document.getElementById('stat-remaining').textContent = QUESTIONS_PER_CHAPTER - (gameState.correctAnswers + gameState.wrongAnswers);
+            
+            const totalAnswered = gameState.correctAnswers + gameState.wrongAnswers;
+            const accuracy = totalAnswered > 0 ? Math.round((gameState.correctAnswers / totalAnswered) * 100) : 0;
+            document.getElementById('stat-accuracy').textContent = accuracy + '%';
+            
+            document.getElementById('streak-count').textContent = gameState.streak;
+            
+            const percentage = Math.round((gameState.correctAnswers / REQUIRED_CORRECT) * 100);
+            document.getElementById('percentage').textContent = Math.min(percentage, 100) + '%';
+            
+            if (totalAnswered % 10 === 0) {
+                saveChapterProgress();
+            }
+        }
+        
+        // تحديث شريط التقدم
+        function updateProgressBar() {
+            const progressPercent = ((gameState.currentQuestion + 1) / QUESTIONS_PER_CHAPTER) * 100;
+            document.getElementById('progress-fill').style.width = progressPercent + '%';
+        }
+        
+        // تبديل اللغة
+        function toggleLanguage() {
+            gameState.language = gameState.language === 'en' ? 'ar' : 'en';
+            document.querySelector('.btn-translate').innerHTML = 
+                `<i class="fas fa-language"></i> ${gameState.language === 'en' ? 'ترجمة' : 'Translate'}`;
+            displayQuestion();
+        }
+        
+        // ترجمة السؤال
+        function translateQuestion() {
+            const questionText = document.getElementById('question-text');
+            if (gameState.language === 'en') {
+                questionText.textContent = questionText.dataset.ar;
+                gameState.language = 'ar';
+            } else {
+                questionText.textContent = questionText.dataset.en;
+                gameState.language = 'en';
+            }
+        }
+        
+        // ترجمة الخيار
+        function translateOption(button) {
+            const optionDiv = button.closest('.option');
+            if (gameState.language === 'en') {
+                optionDiv.querySelector('.option-text').textContent = optionDiv.dataset.ar;
+                gameState.language = 'ar';
+            } else {
+                optionDiv.querySelector('.option-text').textContent = optionDiv.dataset.en;
+                gameState.language = 'en';
+            }
+        }
+        
+        // عرض تلميح
+        function showHint() {
+            if (gameState.hintsAvailable > 0 && !gameState.isAnswered) {
+                gameState.hintsUsed++;
+                gameState.hintsAvailable--;
+                
+                const questionIndex = gameState.questionsOrder[gameState.currentQuestion];
+                const question = CHAPTER_QUESTIONS[questionIndex];
+                
+                const feedbackArea = document.getElementById('feedback-area');
+                feedbackArea.innerHTML = `
+                    <div class="feedback hint-feedback">
+                        <i class="fas fa-lightbulb"></i>
+                        <h4>تلميح:</h4>
+                        <p>${question.hint || 'ركز على القواعد الإرجونومية وتصميم الواجهات'}</p>
+                        <small>${gameState.hintsAvailable} تلميح/تلميحات متبقية</small>
+                    </div>
+                `;
+                
+                document.getElementById('hint-btn').innerHTML = 
+                    `<i class="fas fa-lightbulb"></i> تلميح (${gameState.hintsAvailable} متبقية)`;
+                
+                if (gameState.hintsAvailable === 0) {
+                    document.getElementById('hint-btn').disabled = true;
+                }
+            }
+        }
+        
+        // استخدام 50/50
+        function use5050() {
+            if (gameState.powerupsAvailable['5050'] > 0 && !gameState.isAnswered) {
+                gameState.powerupsUsed['5050']++;
+                gameState.powerupsAvailable['5050']--;
+                
+                const questionIndex = gameState.questionsOrder[gameState.currentQuestion];
+                const question = CHAPTER_QUESTIONS[questionIndex];
+                
+                const options = document.querySelectorAll('.option');
+                let wrongOptions = [];
+                
+                options.forEach((opt, index) => {
+                    if (index !== question.correct) {
+                        wrongOptions.push(opt);
+                    }
+                });
+                
+                shuffleArray(wrongOptions);
+                wrongOptions.slice(0, 2).forEach(opt => {
+                    opt.style.opacity = '0.3';
+                    opt.style.pointerEvents = 'none';
+                });
+                
+                document.getElementById('5050-btn').innerHTML = 
+                    `<i class="fas fa-cut"></i> 50/50 (${gameState.powerupsAvailable['5050']} متبقية)`;
+                
+                if (gameState.powerupsAvailable['5050'] === 0) {
+                    document.getElementById('5050-btn').disabled = true;
+                }
+            }
+        }
+        
+        // بدء المؤقت
+        function startTimer() {
+            setInterval(() => {
+                const now = new Date();
+                const diff = Math.floor((now - gameState.startTime) / 1000);
+                const minutes = Math.floor(diff / 60);
+                const seconds = diff % 60;
+                
+                document.getElementById('timer').textContent = 
+                    `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                
+                gameState.timeSpent = diff;
+            }, 1000);
+        }
+        
+        // تشغيل الصوت
+        function playSound(type) {
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                if (type === 'correct') {
+                    oscillator.frequency.setValueAtTime(523.25, audioContext.currentTime);
+                } else {
+                    oscillator.frequency.setValueAtTime(174.61, audioContext.currentTime);
+                }
+                
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+                
+                oscillator.start();
+                oscillator.stop(audioContext.currentTime + 0.5);
+            } catch (e) {
+                console.log('الصوت غير مدعوم');
+            }
+        }
+        
+        // عرض احتفال السلسلة
+        function showStreakCelebration(streak) {
+            const celebration = document.createElement('div');
+            celebration.className = 'streak-celebration animate__animated animate__bounce';
+            celebration.innerHTML = `
+                <i class="fas fa-fire"></i>
+                <span>${streak} إجابات متتالية!</span>
+            `;
+            document.querySelector('.quiz-main').appendChild(celebration);
+            
+            setTimeout(() => {
+                celebration.remove();
+            }, 3000);
+        }
+        
+        // عرض النتائج النهائية
+        function showFinalResults() {
+            const passed = gameState.correctAnswers >= REQUIRED_CORRECT;
+            
+            let resultsHTML = `
+                <div class="results-header ${passed ? 'passed' : 'failed'}">
+                    <i class="fas ${passed ? 'fa-trophy' : 'fa-redo'}"></i>
+                    <h2>${passed ? '🎉 مبروك! لقد أكملت جميع الفصول 🎉' : 'حاول مرة أخرى!'}</h2>
+                </div>
+                
+                <div class="results-stats">
+                    <div class="stat-row">
+                        <div class="stat-col">
+                            <h4>الإجابات الصحيحة</h4>
+                            <div class="stat-value big ${passed ? 'correct' : ''}">${gameState.correctAnswers}/${REQUIRED_CORRECT}</div>
+                        </div>
+                        <div class="stat-col">
+                            <h4>النسبة المئوية</h4>
+                            <div class="stat-value">${Math.round((gameState.correctAnswers / QUESTIONS_PER_CHAPTER) * 100)}%</div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-row">
+                        <div class="stat-col">
+                            <h4>الوقت المستغرق</h4>
+                            <div class="stat-value">${Math.floor(gameState.timeSpent / 60)}:${(gameState.timeSpent % 60).toString().padStart(2, '0')}</div>
+                        </div>
+                        <div class="stat-col">
+                            <h4>أعلى سلسلة</h4>
+                            <div class="stat-value">${gameState.maxStreak} <i class="fas fa-fire"></i></div>
+                        </div>
+                    </div>
+                    
+                    <div class="accuracy-meter">
+                        <h4>مستوى دقتك:</h4>
+                        <div class="accuracy-level ${getAccuracyLevel(gameState.correctAnswers, QUESTIONS_PER_CHAPTER)}">
+                            ${getAccuracyText(gameState.correctAnswers, QUESTIONS_PER_CHAPTER)}
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            if (passed) {
+                resultsHTML += `
+                    <div class="results-actions">
+                        <button class="btn-certificate" onclick="showCertificate()">
+                            <i class="fas fa-award"></i> عرض الشهادة
+                        </button>
+                        <button class="btn-review" onclick="reviewAnswers()">
+                            <i class="fas fa-eye"></i> مراجعة الإجابات
+                        </button>
+                        <button class="btn-home" onclick="goHome()">
+                            <i class="fas fa-home"></i> العودة للرئيسية
+                        </button>
+                    </div>
+                    
+                    <div class="unlocked-message animate__animated animate__pulse">
+                        <i class="fas fa-trophy"></i>
+                        <p>مبروك! لقد أكملت جميع فصول IHM بنجاح. أنت الآن جاهز للامتحان!</p>
+                    </div>
+                `;
+            } else {
+                resultsHTML += `
+                    <div class="failed-message">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <p>أنت بحاجة إلى ${REQUIRED_CORRECT - gameState.correctAnswers} إجابة صحيحة إضافية للنجاح.</p>
+                    </div>
+                    
+                    <div class="results-actions">
+                        <button class="btn-review" onclick="reviewAnswers()">
+                            <i class="fas fa-eye"></i> مراجعة الإجابات
+                        </button>
+                        <button class="btn-retry" onclick="retryChapter()">
+                            <i class="fas fa-redo"></i> إعادة المحاولة
+                        </button>
+                        <button class="btn-home" onclick="goHome()">
+                            <i class="fas fa-home"></i> العودة للرئيسية
+                        </button>
+                    </div>
+                `;
+            }
+            
+            document.getElementById('results-content').innerHTML = resultsHTML;
+            document.getElementById('resultsModal').style.display = 'block';
+            
+            saveChapterProgress();
+        }
+        
+        // الحصول على مستوى الدقة
+        function getAccuracyLevel(correct, total) {
+            const percentage = (correct / total) * 100;
+            if (percentage >= 80) return 'excellent';
+            if (percentage >= 60) return 'good';
+            if (percentage >= 40) return 'average';
+            return 'needs-improvement';
+        }
+        
+        // الحصول على نص الدقة
+        function getAccuracyText(correct, total) {
+            const percentage = (correct / total) * 100;
+            if (percentage >= 80) return 'ممتاز 👑';
+            if (percentage >= 60) return 'جيد جداً 👍';
+            if (percentage >= 40) return 'متوسط 💪';
+            return 'يحتاج تحسين 📚';
+        }
+        
+        // عرض الشهادة
+        function showCertificate() {
+            alert('تهانينا! لقد أكملت جميع الفصول. يمكنك الآن طباعة شهادتك.');
+            // يمكن إضافة نافذة لعرض الشهادة
+        }
+        
+        // مراجعة الإجابات
+        function reviewAnswers() {
+            alert('خاصية المراجعة قريباً...');
+        }
+        
+        // إعادة المحاولة
+        function retryChapter() {
+            if (confirm('هل تريد إعادة بدء الفصل من جديد؟')) {
+                location.reload();
+            }
+        }
+        
+        // العودة للرئيسية
+        function goHome() {
+            window.location.href = 'index.html';
+        }
+        
+        // تهيئة اللعبة
+        function initGame() {
+            gameState.questionsOrder = [...Array(CHAPTER_QUESTIONS.length).keys()];
+            shuffleArray(gameState.questionsOrder);
+            
+            loadChapterProgress();
+            displayQuestion();
+            startTimer();
+            updateStats();
+        }
+        
+        window.onload = initGame;
+    </script>
+</body>
+</html>
